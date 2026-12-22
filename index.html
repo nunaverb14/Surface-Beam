@@ -28,7 +28,10 @@
             let audioCtx;
             let analyzer;
             let data;
+
+            let avgcnt = 0
             let bins = []
+
             let textColor = "black"
             let colors = []
             let heights = []
@@ -44,20 +47,35 @@
                     analyzer.connect(audioCtx.destination);
 
                     analyzer.fftSize = 64;
-                    analyzer.smoothingTimeConstant = 0.05;
+                    analyzer.smoothingTimeConstant = 0.875;
 
                     data = new Uint8Array(analyzer.frequencyBinCount);
 
+                    bins = Array(analyzer.fftSize / 2)
+                    for(let i = 0; i < bins.length; i++){
+                        bins[i] = Array(16) // changable
+                    }
+                    
                     draw()
                 }
 
                 audioCtx.resume();
             };
 
-            function getBinAvg(){
-                bins = Array(analyzer.fftSize / 2)
+            function getBinAverages(){
+                averages = new Uint8Array(bins.length)
 
-                return bins
+                for(let i = 0; i < data.length; i++){
+                    bins[i][avgcnt] = data[i]
+                    let sum = 0
+                    for(let n = 0; n < bins[0].length; n++){
+                        sum += bins[i][n]
+                    }
+                    averages[i] = sum / bins[0].length
+                }
+
+                avgcnt = (avgcnt + 1) % bins[0].length
+                return averages
             }
 
             function draw() {
@@ -97,17 +115,16 @@
                 ctx.font = "40px Arial"
                 ctx.fillText("Surface Beam", canvas.width / 2, 0)
 
-                getBinAvg()
-                console.log(bins)
-
-                
+                console.log(getBinAverages())
 
                 requestAnimationFrame(draw);
             }
 
             setInterval(() => {
+                if (data){
                     textColor = colors[data.lastIndexOf(Math.max(...data))]
-                    }, 250)
+                }
+            }, 250)
 
             
         </script>
