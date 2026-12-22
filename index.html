@@ -3,13 +3,16 @@
     <head>
         <meta charset="UTF-8">
         <title>Surface Beam</title>
+        <link rel="stylesheet" href="./style.css">
     </head>
     
     <body>
-        <input type="file" id="file" accept="audio/*">
+        <canvas id="canvas"></canvas>
+        <br>
         <audio id="audio" controls></audio>
-        <canvas id="canvas" width="800" height="300"></canvas>
-
+        <br>
+        <input type="file" id="file" accept="audio/*">
+        
         <script>
             const file = document.getElementById("file");
             const audio = document.getElementById("audio");
@@ -25,6 +28,10 @@
             let audioCtx;
             let analyzer;
             let data;
+            let bins = []
+            let textColor = "black"
+            let colors = []
+            let heights = []
 
             audio.onplay = () => {
                 if (!audioCtx) {
@@ -36,7 +43,8 @@
                     source.connect(analyzer);
                     analyzer.connect(audioCtx.destination);
 
-                    analyzer.fftSize = 128;
+                    analyzer.fftSize = 64;
+                    analyzer.smoothingTimeConstant = 0.05;
 
                     data = new Uint8Array(analyzer.frequencyBinCount);
 
@@ -46,28 +54,62 @@
                 audioCtx.resume();
             };
 
-            function draw() {
-                analyzer.getByteFrequencyData(data);
+            function getBinAvg(){
+                bins = Array(analyzer.fftSize / 2)
 
+                return bins
+            }
+
+            function draw() {
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+                analyzer.getByteFrequencyData(data);
+                
                 const barWidth = canvas.width / data.length;
-
+            
                 for (let i = 0; i < data.length; i++) {
-                    const height = data[i];
+                    // const height = data[i];
+                    let height = (data[i] / 255) * canvas.height / 2;
 
+                    ctx.fillStyle = `hsl(${i / data.length * 360 + 5}, 80%, 60%)`;
+                    colors[i] = ctx.fillStyle
+                    heights[i] = data[i]
+                    
                     ctx.fillRect(
                         i * barWidth,
-                        canvas.height - height,
-                        barWidth - 1,
+                        (canvas.height - height),
+                        barWidth - 5,
                         height
-                    );
+                    )
+                    
+                    ctx.strokeRect(
+                        i * barWidth,
+                        (canvas.height - height),
+                        barWidth - 10,
+                        height
+                    )
+
                 }
+                // console.log(colors)
+                ctx.fillStyle = textColor
+                ctx.textAlign = "center"
+                ctx.textBaseline = "top"
+                ctx.font = "40px Arial"
+                ctx.fillText("Surface Beam", canvas.width / 2, 0)
+
+                getBinAvg()
+                console.log(bins)
+
+                
 
                 requestAnimationFrame(draw);
             }
 
+            setInterval(() => {
+                    textColor = colors[data.lastIndexOf(Math.max(...data))]
+                    }, 250)
 
+            
         </script>
     </body>
 
