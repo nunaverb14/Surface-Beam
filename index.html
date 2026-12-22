@@ -53,7 +53,7 @@
 
                     bins = Array(analyzer.fftSize / 2)
                     for(let i = 0; i < bins.length; i++){
-                        bins[i] = Array(16) // changable
+                        bins[i] = Array(64) // changable
                     }
                     
                     draw()
@@ -82,47 +82,61 @@
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
 
                 analyzer.getByteFrequencyData(data);
-                
-                const barWidth = canvas.width / data.length;
-            
+
+                const radius = 20;
+                const barWidth = 6;
+
                 for (let i = 0; i < data.length; i++) {
-                    // const height = data[i];
-                    let height = (data[i] / 255) * canvas.height / 2;
+
+                    let height = (data[i] / 255) * 25;
 
                     ctx.fillStyle = `hsl(${i / data.length * 360 + 5}, 80%, 60%)`;
-                    colors[i] = ctx.fillStyle
-                    heights[i] = data[i]
-                    
+
+                    colors[i] = ctx.fillStyle;
+                    heights[i] = data[i];
+
+                    ctx.save();
+                    ctx.translate(canvas.width / 2, canvas.height / 2 + 10);
+                    ctx.rotate(i * (Math.PI / 180) * (360 / data.length));
+
                     ctx.fillRect(
-                        i * barWidth,
-                        (canvas.height - height),
-                        barWidth - 5,
-                        height
-                    )
-                    
-                    ctx.strokeRect(
-                        i * barWidth,
-                        (canvas.height - height),
-                        barWidth - 10,
-                        height
-                    )
+                        radius,
+                        -barWidth / 2,
+                        height,
+                        barWidth
+                    );
 
+                    // ctx.strokeRect(
+                    //     radius,
+                    //     -barWidth / 2,
+                    //     height,
+                    //     barWidth
+                    // );
+
+                    ctx.restore();
                 }
-                // console.log(colors)
-                ctx.fillStyle = textColor
-                ctx.textAlign = "center"
-                ctx.textBaseline = "top"
-                ctx.font = "40px Arial"
-                ctx.fillText("Surface Beam", canvas.width / 2, 0)
 
-                console.log(getBinAverages())
+                // Draw title
+                ctx.fillStyle = textColor;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "top";
+                ctx.font = "40px Arial";
+
+                ctx.fillText("Surface Beam", canvas.width / 2, 0);
 
                 requestAnimationFrame(draw);
             }
 
             setInterval(() => {
                 if (data){
-                    textColor = colors[data.lastIndexOf(Math.max(...data))]
+                    let index = 0
+                    let avgs = getBinAverages()
+
+                    for(let i = 0; i < avgs.length; i++){
+                        if (data[i] > avgs[i]){
+                            textColor = colors[i]
+                        }
+                    }
                 }
             }, 250)
 
