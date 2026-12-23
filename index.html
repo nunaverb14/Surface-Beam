@@ -63,6 +63,13 @@
             beamColor.fill("red")
             let beamPos = new Array(beamCount)
 
+            ctx.fillStyle = textColor;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.font = "30px Arial";
+            fileText = file.value
+            ctx.fillText("Surface Beam", canvas.width / 2, canvas.height / 2);
+
             audio.onplay = () => {
                 if (!audioCtx) {
                     audioCtx = new AudioContext();
@@ -136,14 +143,14 @@
 
                     ctx.fillRect(
                         radius,
-                        -barWidth / 4,
+                        -barWidth / 2,
                         height,
                         barWidth
                     );
 
                     ctx.strokeRect(
                         radius,
-                        -barWidth / 4,
+                        -barWidth / 2,
                         height,
                         barWidth
                     );
@@ -175,7 +182,6 @@
 
                 }
 
-                // Draw title
                 ctx.fillStyle = textColor;
                 ctx.textAlign = "center";
                 ctx.textBaseline = "top";
