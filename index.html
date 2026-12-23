@@ -9,12 +9,32 @@
     <body>
         <canvas id="canvas"></canvas>
         <br>
-        <audio id="audio" controls></audio>
-        <br>
-        <input type="file" id="file" accept="audio/*">
+        <div>
+            <audio id="audio" controls></audio>
+            <br>
+            <input type="file" id="file" accept="audio/*">
+        </div>
+        <br> <br>
+        <div>
+            <div style="display: inline-block;">
+                <label for="range-radius" id="radius-label">Radius: 20</label>
+                <br>
+                <input type="range" id="range-radius" min="10" max="25" value="20" onchange="document.getElementById('radius-label').innerText = 'Radius: ' + value.toString()">
+            </div>
+            <div style="display: inline-block;">
+                <label for="range-bars" id="bars-label">32 Bars</label>
+                <br>
+                <input type="range" id="range-bars" min="1" max="5" value="2" onchange="document.getElementById('bars-label').innerText = (Math.pow(2, Number(value) + 4) / 2).toString() + ' Bars'">
+            </div>
+            <div style="display: inline-block;">
+                <label for="range-beams" id="beams-label">2 Beams</label>
+                <br>
+                <input type="range" id="range-beams" min="2" max="128" value="2" onchange="document.getElementById('beams-label').innerText = value.toString() + ' Beams'">
+            </div>
+        </div>
         
         <script>
-            const file = document.getElementById("file");
+            const file = document.getElementById("file");   
             const audio = document.getElementById("audio");
             audio.autoplay = true
             const canvas = document.getElementById("canvas");
@@ -38,7 +58,7 @@
             let heights = []
 
             let beam = false
-            let beamCount = 2
+            let beamCount = document.getElementById("range-beams").value
             let beamColor = new Array(beamCount)
             beamColor.fill("red")
             let beamPos = new Array(beamCount)
@@ -86,8 +106,7 @@
             }
 
             function draw() {
-                
-                ctx.clearRect(0, 0, canvas.width, canvas.height)
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
                 let avgs = getBinAverages()
                 let sum = 0
                 for(let i = 0; i < avgs.length; i++){
@@ -99,8 +118,8 @@
 
                 analyzer.getByteFrequencyData(data);
 
-                const radius = 15;
-                const barWidth = canvas.width / data.length;
+                const radius = document.getElementById("range-radius").value;
+                const barWidth = canvas.width / data.length * 2;
 
                 for (let i = 0; i < data.length; i++) {
 
@@ -117,14 +136,14 @@
 
                     ctx.fillRect(
                         radius,
-                        -barWidth / 2,
+                        -barWidth / 4,
                         height,
                         barWidth
                     );
 
                     ctx.strokeRect(
                         radius,
-                        -barWidth / 2,
+                        -barWidth / 4,
                         height,
                         barWidth
                     );
@@ -137,20 +156,21 @@
                         for(let i = 0; i < beamCount; i++){
                             ctx.fillStyle = beamColor[i]
                             ctx.fillRect(
-                                beamPos[i] * barWidth,
-                                canvas.height - (avgs[beamPos[i]] / 255 * 30),
+                                beamPos[i] * (barWidth / 2),
+                                canvas.height - (avgs[beamPos[i]] / 255 * 30),                   
                                 barWidth,
-                                avgs[beamPos[i]]
+                                avgs[beamPos[i]],
                             )
 
                             ctx.strokeRect(
-                                beamPos[i] * barWidth,
-                                canvas.height - (avgs[beamPos[i]] / 255 * 30),
+                                beamPos[i] * (barWidth / 2),
+                                canvas.height - (avgs[beamPos[i]] / 255 * 30),                   
                                 barWidth,
-                                avgs[beamPos[i]]
+                                avgs[beamPos[i]],
                             )
 
                         }
+                        beamCount = document.getElementById("range-beams").value
                     }
 
                 }
@@ -159,11 +179,12 @@
                 ctx.fillStyle = textColor;
                 ctx.textAlign = "center";
                 ctx.textBaseline = "top";
-                ctx.font = "15px Arial";
+                ctx.font = "20px Arial";
                 fileText = file.value
                 fileText = fileText.substring(fileText.lastIndexOf("\\") + 1)
                 fileText = fileText.replace(fileText.substring(fileText.indexOf(".")), "").toUpperCase()
                 ctx.fillText(`${fileText}`, canvas.width / 2, 0);
+                ctx.strokeText(`${fileText}`, canvas.width / 2, 0);
 
                 requestAnimationFrame(draw);
             }
@@ -194,19 +215,31 @@
                             index = (index + 1) % beamCount
                         }
                     }
-                    setTimeout(() => {beam = false}, 90)
+                    
+                    if (!(analyzer.fftSize === Math.pow(2, Number(document.getElementById('range-bars').value) + 4))){
+                        analyzer.fftSize = Math.pow(2, Number(document.getElementById('range-bars').value) + 4);
+                        data = new Uint8Array(analyzer.frequencyBinCount)
+                        data.fill(1)
+
+                        bins = Array(analyzer.fftSize / 2)
+                        for(let i = 0; i < bins.length; i++){
+                            bins[i] = Array(128) // changable
+                        }
+                        document.getElementById("range-beams").max = analyzer.frequencyBinCount / 4
+                    }
+                    setTimeout(() => {beam = false}, 9)
                 }
-            }, 100)
+            }, 10)
 
             setInterval(() => {
                 if (data){
-                let avgs = getBinAverages()
-                let sum = 0
-                for(let i = 0; i < avgs.length; i++){
-                    sum += avgs[i]
-                }
-                
-                document.getElementById("canvas").style.transform = `skew(${sum === 0 ? 0 : 15 * ((sum / avgs.length) / 255 * 2 - 1)}deg)`
+                    let avgs = getBinAverages()
+                    let sum = 0
+                    for(let i = 0; i < avgs.length; i++){
+                        sum += avgs[i]
+                    }
+                    
+                    document.getElementById("canvas").style.transform = `skew(${sum === 0 ? 0 : 15 * ((sum / avgs.length) / 255 * 2 - 1)}deg)`
                 }
             }, 50)
         </script>

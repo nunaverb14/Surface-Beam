@@ -3,6 +3,11 @@ body{
     text-align: center;
 }
 
+label{
+    margin: 3px;
+    font-size: 2em;
+}
+
 #canvas{
     margin: 3px;
     padding: 3px;
