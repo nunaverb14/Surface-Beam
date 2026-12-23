@@ -1,5 +1,6 @@
 # Surface Beam
 Surface Beam is an audio visualizer I built for Hack Club Advent. It took me under 8 hours to make and has some cool features.
+![Surface Beam](./images/Surface_Beam_Example.png)
 
 ## Features
 - RGB Circle: The visualizer is a circle of bars that spin as the track plays.
