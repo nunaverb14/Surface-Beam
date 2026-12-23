@@ -1,5 +1,6 @@
 # Surface Beam
-Surface Beam is an audio visualizer I built for Hack Club Advent. It took me under 8 hours to make and has some cool features.
+Surface Beam is an audio visualizer I built for Hack Club Advent. It took me under 8 hours to make and has some cool features. Just upload an audio file and watch it work its magic.
+
 ![Surface Beam](./images/Surface_Beam_Example.png)
 
 ## Features
