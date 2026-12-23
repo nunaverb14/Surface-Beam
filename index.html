@@ -168,20 +168,34 @@
             }, 250)
 
             setInterval(() => {
-                beam = true
-                let avgs = getBinAverages()
-                let index = 0
+                if (data){
+                    beam = true
+                    let avgs = getBinAverages()
+                    let index = 0
 
-                for(let i = 0; i < avgs.length; i++){
-                    if (data[i] > avgs[i]){
-                        beamColor[index] = colors[i]
-                        beamPos[index] = i
+                    for(let i = 0; i < avgs.length; i++){
+                        if (data[i] > avgs[i]){
+                            beamColor[index] = colors[i]
+                            beamPos[index] = i
 
-                        index = (index + 1) % beamCount
+                            index = (index + 1) % beamCount
+                        }
                     }
+                    setTimeout(() => {beam = false}, 90)
                 }
-                setTimeout(() => {beam = false}, 90)
             }, 100)
+
+            setInterval(() => {
+                if (data){
+                let avgs = getBinAverages()
+                let sum = 0
+                for(let i = 0; i < avgs.length; i++){
+                    sum += avgs[i]
+                }
+                
+                document.getElementById("canvas").style.transform = `skew(${15 * ((sum / avgs.length) / 255 * 2 - 1)}deg)`
+                }
+            }, 500)
         </script>
     </body>
 
