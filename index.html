@@ -32,9 +32,15 @@
             let avgcnt = 0
             let bins = []
 
-            let textColor = "black"
+            let textColor = "red"
             let colors = []
             let heights = []
+
+            let beam = false
+            let beamCount = 2
+            let beamColor = new Array(beamCount)
+            beamColor.fill("red")
+            let beamPos = new Array(beamCount)
 
             audio.onplay = () => {
                 if (!audioCtx) {
@@ -79,16 +85,24 @@
             }
 
             function draw() {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.clearRect(0, 0, canvas.width, canvas.height)
+                let avgs = getBinAverages()
+                let sum = 0
+                for(let i = 0; i < avgs.length; i++){
+                    sum += avgs[i]
+                }
+
+                ctx.fillStyle = `hsl(0, 0%, ${(sum / avgs.length) / 255 * 100}%)`
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
 
                 analyzer.getByteFrequencyData(data);
 
-                const radius = 20;
-                const barWidth = 6;
+                const radius = 15;
+                const barWidth = canvas.width / data.length;
 
                 for (let i = 0; i < data.length; i++) {
 
-                    let height = (data[i] / 255) * 25;
+                    let height = (data[i] / 255) * 20;
 
                     ctx.fillStyle = `hsl(${i / data.length * 360 + 5}, 80%, 60%)`;
 
@@ -114,6 +128,20 @@
                     // );
 
                     ctx.restore();
+
+                    if (beam === true){
+                        let avgs = getBinAverages()
+
+                        for(let i = 0; i < beamCount; i++){
+                            ctx.fillStyle = beamColor[i]
+                            ctx.fillRect(
+                                beamPos[i] * barWidth,
+                                canvas.height - (avgs[beamPos[i]] / 255 * 30),
+                                barWidth,
+                                avgs[beamPos[i]]
+                            )
+                        }
+                    }
                 }
 
                 // Draw title
@@ -129,7 +157,6 @@
 
             setInterval(() => {
                 if (data){
-                    let index = 0
                     let avgs = getBinAverages()
 
                     for(let i = 0; i < avgs.length; i++){
@@ -140,7 +167,21 @@
                 }
             }, 250)
 
-            
+            setInterval(() => {
+                beam = true
+                let avgs = getBinAverages()
+                let index = 0
+
+                for(let i = 0; i < avgs.length; i++){
+                    if (data[i] > avgs[i]){
+                        beamColor[index] = colors[i]
+                        beamPos[index] = i
+
+                        index = (index + 1) % beamCount
+                    }
+                }
+                setTimeout(() => {beam = false}, 90)
+            }, 100)
         </script>
     </body>
 
